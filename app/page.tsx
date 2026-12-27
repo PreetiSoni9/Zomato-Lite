@@ -15,27 +15,56 @@ type Restaurant = {
   totalReviews: number;
 };
 
-// The home page: every restaurant, in the order the backend sends them.
+type Answer = {
+  restaurants: Restaurant[];
+  cuisines: string[];
+  areas: string[];
+};
+
+const NO_FILTERS = { search: "", cuisine: "", area: "", minRating: "" };
+
+const FIELD =
+  "mt-1 block h-11 w-full rounded-lg border border-muted bg-white px-3 text-base font-normal focus:outline-3 focus:outline-brand";
+
+// The home page: every restaurant, or the ones that match the filters. The
+// backend does the searching. This page only sends what was typed or picked.
 export default function Home() {
-  const [restaurants, setRestaurants] = useState<Restaurant[] | null>(null);
+  const [filters, setFilters] = useState(NO_FILTERS);
+  const [answer, setAnswer] = useState<Answer | null>(null);
   const [error, setError] = useState("");
 
   useEffect(() => {
+    const request = new AbortController();
     async function load() {
       try {
-        const response = await fetch("/api/restaurants");
+        const response = await fetch(
+          `/api/restaurants?${new URLSearchParams(filters)}`,
+          { signal: request.signal },
+        );
         const data = await response.json();
         if (response.ok) {
-          setRestaurants(data.restaurants);
+          setAnswer(data);
+          setError("");
         } else {
           setError(data.error);
         }
       } catch {
-        setError("Could not reach the server. Check your connection.");
+        if (!request.signal.aborted) {
+          setError("Could not reach the server. Check your connection.");
+        }
       }
     }
-    load();
-  }, []);
+    // Wait for a short pause in typing before asking.
+    const timer = setTimeout(load, filters.search ? 250 : 0);
+    return () => {
+      clearTimeout(timer);
+      request.abort();
+    };
+  }, [filters]);
+
+  function change(name: keyof typeof NO_FILTERS, value: string) {
+    setFilters({ ...filters, [name]: value });
+  }
 
   return (
     <>
@@ -44,15 +73,81 @@ export default function Home() {
       </h1>
       <p className="mt-2 text-muted">Read its reviews, or write your own.</p>
 
+      <div
+        role="search"
+        className="mt-6 grid grid-cols-2 gap-4 rounded-xl bg-white p-5 text-sm font-medium lg:grid-cols-5"
+      >
+        <label className="col-span-2">
+          Name
+          <input
+            type="search"
+            value={filters.search}
+            onChange={(event) => change("search", event.target.value)}
+            placeholder="Search by name"
+            className={FIELD}
+          />
+        </label>
+        <label>
+          Cuisine
+          <select
+            value={filters.cuisine}
+            onChange={(event) => change("cuisine", event.target.value)}
+            className={FIELD}
+          >
+            <option value="">Any</option>
+            {answer?.cuisines.map((cuisine) => (
+              <option key={cuisine}>{cuisine}</option>
+            ))}
+          </select>
+        </label>
+        <label>
+          Area
+          <select
+            value={filters.area}
+            onChange={(event) => change("area", event.target.value)}
+            className={FIELD}
+          >
+            <option value="">Any</option>
+            {answer?.areas.map((area) => (
+              <option key={area}>{area}</option>
+            ))}
+          </select>
+        </label>
+        <label className="col-span-2 lg:col-span-1">
+          Rating
+          <select
+            value={filters.minRating}
+            onChange={(event) => change("minRating", event.target.value)}
+            className={FIELD}
+          >
+            <option value="">Any</option>
+            <option value="4">4 and above</option>
+            <option value="3">3 and above</option>
+            <option value="2">2 and above</option>
+          </select>
+        </label>
+      </div>
+
       {error ? (
-        <p role="alert" className="mt-6 rounded-xl bg-white p-6">
+        <p role="alert" className="mt-4 rounded-xl bg-white p-6">
           {error}
         </p>
-      ) : !restaurants ? (
-        <p className="mt-6 rounded-xl bg-white p-6 text-muted">Loading…</p>
+      ) : !answer ? (
+        <p className="mt-4 rounded-xl bg-white p-6 text-muted">Loading…</p>
+      ) : answer.restaurants.length === 0 ? (
+        <div className="mt-4 rounded-xl bg-white p-6">
+          <p>No restaurants match.</p>
+          <button
+            type="button"
+            onClick={() => setFilters(NO_FILTERS)}
+            className="mt-2 cursor-pointer font-medium text-brand hover:underline"
+          >
+            Clear the filters
+          </button>
+        </div>
       ) : (
-        <ul className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {restaurants.map((restaurant) => (
+        <ul className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          {answer.restaurants.map((restaurant) => (
             <RestaurantCard key={restaurant.id} restaurant={restaurant} />
           ))}
         </ul>

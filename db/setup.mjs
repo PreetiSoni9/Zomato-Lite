@@ -34,9 +34,12 @@ if (found > 0) {
   console.log("Created the tables and added the starting rows.");
 }
 
-for (const statement of statementsIn("more-restaurants.sql")) {
-  await sql.query(statement);
-}
+// Both files only add what is missing.
+await sql.transaction(
+  [...statementsIn("more-restaurants.sql"), ...statementsIn("accounts.sql")].map(
+    (statement) => sql.query(statement),
+  ),
+);
 
 console.log("\nrestaurants");
 console.table(await sql`SELECT * FROM restaurants ORDER BY id`);

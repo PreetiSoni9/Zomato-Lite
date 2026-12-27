@@ -1,6 +1,7 @@
 "use client";
 
 import Image from "next/image";
+import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
 import { FormEvent, useEffect, useState } from "react";
 import { Star } from "@/components/star";
@@ -13,6 +14,7 @@ export default function ReviewPage() {
   const params = useParams<{ restaurantId: string }>();
   const router = useRouter();
 
+  const [user, setUser] = useState<{ name: string } | null>(null);
   const [restaurants, setRestaurants] = useState<Restaurant[] | null>(null);
   // The address decides which restaurant is picked first.
   const [restaurantId, setRestaurantId] = useState(params.restaurantId);
@@ -24,16 +26,22 @@ export default function ReviewPage() {
   );
   const [submitError, setSubmitError] = useState("");
 
-  // Ask the backend which restaurants there are to choose from.
+  // Ask the backend who is logged in, and which restaurants there are.
   useEffect(() => {
     async function load() {
       try {
-        const response = await fetch("/api/restaurants");
-        const data = await response.json();
-        if (response.ok) {
-          setRestaurants(data.restaurants);
+        const responses = await Promise.all([
+          fetch("/api/me"),
+          fetch("/api/restaurants"),
+        ]);
+        const [me, list] = await Promise.all(
+          responses.map((response) => response.json()),
+        );
+        if (me.error || list.error) {
+          setLoadError(me.error || list.error);
         } else {
-          setLoadError(data.error);
+          setUser(me.user);
+          setRestaurants(list.restaurants);
         }
       } catch {
         setLoadError("Could not reach the server. Check your connection.");
@@ -81,6 +89,25 @@ export default function ReviewPage() {
     return <p className="rounded-xl bg-white p-6 text-muted">Loading…</p>;
   }
 
+  if (!user) {
+    return (
+      <div className="mx-auto max-w-md rounded-xl bg-white p-6 sm:p-10">
+        <h1 className="text-3xl font-semibold tracking-tight">
+          Write a review
+        </h1>
+        <p className="mt-2 text-muted">
+          Log in first, so your review shows your name.
+        </p>
+        <Link
+          href={`/login?next=/review/${restaurantId}`}
+          className="mt-6 block rounded-lg bg-brand px-6 py-3 text-center font-medium text-white hover:bg-ink"
+        >
+          Log in or create an account
+        </Link>
+      </div>
+    );
+  }
+
   // Kindness, not security: the backend checks all of this again.
   const picked = restaurants.find(({ id }) => String(id) === restaurantId);
   const canSubmit =
@@ -109,6 +136,7 @@ export default function ReviewPage() {
         <h1 className="text-3xl font-semibold tracking-tight">
           Write a review
         </h1>
+        <p className="mt-2 break-words text-muted">Posting as {user.name}</p>
 
         <form onSubmit={submit} className="mt-6">
           <label htmlFor="restaurant" className="block font-medium">
