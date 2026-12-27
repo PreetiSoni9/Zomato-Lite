@@ -4,12 +4,8 @@ import Image from "next/image";
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useEffect, useState } from "react";
-import { Star } from "@/components/star";
-import burrito from "@/public/photos/burrito.jpg";
-import paneer from "@/public/photos/paneer.jpg";
-import rolls from "@/public/photos/rolls.jpg";
-import samosa from "@/public/photos/samosa.jpg";
-import wrap from "@/public/photos/wrap.jpg";
+import { RatingBadge } from "@/components/rating-badge";
+import { DEFAULT_PHOTO, type Photo, photosFor } from "@/lib/photos";
 
 type Review = {
   id: number;
@@ -62,7 +58,12 @@ export default function RestaurantPage() {
 
   return (
     <>
-      <Photos />
+      <p className="mb-4">
+        <Link href="/" className="font-medium text-brand hover:underline">
+          All restaurants
+        </Link>
+      </p>
+      <Gallery photos={photosFor(id)} />
       {restaurant ? (
         <Details restaurant={restaurant} id={id} />
       ) : (
@@ -72,45 +73,46 @@ export default function RestaurantPage() {
   );
 }
 
-function Photos() {
+// Four photos make a collage. Fewer sit side by side.
+function Gallery({ photos }: { photos: Photo[] }) {
+  if (photos.length === 4) {
+    const [main, second, third, fourth] = photos;
+    return (
+      <div className="grid h-72 grid-cols-3 grid-rows-3 gap-2 overflow-hidden rounded-xl sm:h-96 sm:grid-cols-4 sm:grid-rows-2">
+        <GalleryPhoto
+          photo={main}
+          className="col-span-3 row-span-2 sm:col-span-2"
+        />
+        <GalleryPhoto photo={second} />
+        <GalleryPhoto photo={third} className="sm:row-span-2" />
+        <GalleryPhoto photo={fourth} />
+      </div>
+    );
+  }
   return (
-    <div className="grid h-72 grid-cols-3 grid-rows-3 gap-2 overflow-hidden rounded-xl sm:h-96 sm:grid-cols-4 sm:grid-rows-2">
-      <Photo
-        src={rolls}
-        alt="Five stuffed rolls with green and orange chutneys"
-        className="col-span-3 row-span-2 sm:col-span-2"
-        sizes="(min-width: 640px) 500px, 100vw"
-      />
-      <Photo src={wrap} alt="A wrap cut in half, topped with coriander" />
-      <Photo
-        src={samosa}
-        alt="Samosas with a green chilli"
-        className="sm:row-span-2"
-      />
-      <Photo src={paneer} alt="A creamy orange curry with rice" />
+    <div className="flex h-60 gap-2 overflow-hidden rounded-xl sm:h-96">
+      {photos.map((photo) => (
+        <GalleryPhoto key={photo.alt} photo={photo} className="flex-1" />
+      ))}
     </div>
   );
 }
 
-function Photo({
-  src,
-  alt,
+function GalleryPhoto({
+  photo,
   className = "",
-  sizes = "(min-width: 640px) 250px, 33vw",
 }: {
-  src: typeof rolls;
-  alt: string;
+  photo: Photo;
   className?: string;
-  sizes?: string;
 }) {
   return (
     <div className={`relative ${className}`}>
       <Image
-        src={src}
-        alt={alt}
+        src={photo.src}
+        alt={photo.alt}
         fill
         priority
-        sizes={sizes}
+        sizes="(min-width: 1024px) 980px, 100vw"
         placeholder="blur"
         className="object-cover"
       />
@@ -133,13 +135,7 @@ function Details({ restaurant, id }: { restaurant: Restaurant; id: string }) {
 
         {restaurant.averageRating !== null && (
           <div className="flex items-center gap-4">
-            <p className="flex items-center gap-2 rounded-xl bg-good px-5 py-2 text-white">
-              <span className="text-6xl font-bold tracking-tight sm:text-7xl">
-                {restaurant.averageRating}
-              </span>
-              <Star className="size-9 fill-white" />
-              <span className="sr-only">stars out of 5</span>
-            </p>
+            <RatingBadge rating={restaurant.averageRating} large />
             <p className="text-sm text-muted">
               <span className="block text-2xl font-semibold text-ink">
                 {restaurant.totalReviews}
@@ -185,8 +181,8 @@ function Details({ restaurant, id }: { restaurant: Restaurant; id: string }) {
         <aside className="overflow-hidden rounded-xl bg-white">
           <div className="relative h-44">
             <Image
-              src={burrito}
-              alt="A toasted burrito cut open to show the rice filling"
+              src={DEFAULT_PHOTO.src}
+              alt={DEFAULT_PHOTO.alt}
               fill
               sizes="(min-width: 1024px) 320px, 100vw"
               placeholder="blur"
@@ -209,15 +205,6 @@ function Details({ restaurant, id }: { restaurant: Restaurant; id: string }) {
   );
 }
 
-// The colour behind each rating: green for good, amber for okay, red for poor.
-const RATING_COLOUR: Record<number, string> = {
-  5: "bg-good",
-  4: "bg-good",
-  3: "bg-okay",
-  2: "bg-brand",
-  1: "bg-brand",
-};
-
 function ReviewText({ review, large }: { review: Review; large?: boolean }) {
   const date = new Date(review.createdAt).toLocaleDateString("en-IN", {
     day: "numeric",
@@ -228,13 +215,7 @@ function ReviewText({ review, large }: { review: Review; large?: boolean }) {
   return (
     <>
       <p className="flex items-center gap-3 text-sm">
-        <span
-          className={`flex items-center gap-1 rounded-md px-2 py-0.5 font-semibold text-white ${RATING_COLOUR[review.rating]}`}
-        >
-          {review.rating}
-          <Star className="size-3.5 fill-white" />
-          <span className="sr-only">out of 5</span>
-        </span>
+        <RatingBadge rating={review.rating} />
         <span className="text-muted">{date}</span>
       </p>
       <p

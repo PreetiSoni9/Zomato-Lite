@@ -4,14 +4,18 @@ import Image from "next/image";
 import { useParams, useRouter } from "next/navigation";
 import { FormEvent, useEffect, useState } from "react";
 import { Star } from "@/components/star";
-import burrito from "@/public/photos/burrito.jpg";
+import { photosFor } from "@/lib/photos";
 
-// This page collects a rating and a comment and hands them to the backend.
+type Restaurant = { id: number; name: string; area: string };
+
+// This page collects a restaurant, a rating and a comment and hands them to the backend.
 export default function ReviewPage() {
-  const { restaurantId } = useParams<{ restaurantId: string }>();
+  const params = useParams<{ restaurantId: string }>();
   const router = useRouter();
 
-  const [name, setName] = useState("");
+  const [restaurants, setRestaurants] = useState<Restaurant[] | null>(null);
+  // The address decides which restaurant is picked first.
+  const [restaurantId, setRestaurantId] = useState(params.restaurantId);
   const [loadError, setLoadError] = useState("");
   const [rating, setRating] = useState<number | null>(null);
   const [comment, setComment] = useState("");
@@ -20,14 +24,14 @@ export default function ReviewPage() {
   );
   const [submitError, setSubmitError] = useState("");
 
-  // Ask the backend which restaurant this is, to show its name.
+  // Ask the backend which restaurants there are to choose from.
   useEffect(() => {
     async function load() {
       try {
-        const response = await fetch(`/api/restaurants/${restaurantId}`);
+        const response = await fetch("/api/restaurants");
         const data = await response.json();
         if (response.ok) {
-          setName(data.name);
+          setRestaurants(data.restaurants);
         } else {
           setLoadError(data.error);
         }
@@ -36,7 +40,7 @@ export default function ReviewPage() {
       }
     }
     load();
-  }, [restaurantId]);
+  }, []);
 
   async function submit(event: FormEvent) {
     event.preventDefault();
@@ -73,20 +77,26 @@ export default function ReviewPage() {
       </p>
     );
   }
-  if (!name) {
+  if (!restaurants) {
     return <p className="rounded-xl bg-white p-6 text-muted">Loading…</p>;
   }
 
   // Kindness, not security: the backend checks all of this again.
+  const picked = restaurants.find(({ id }) => String(id) === restaurantId);
   const canSubmit =
-    rating !== null && comment.trim() !== "" && status === "editing";
+    picked !== undefined &&
+    rating !== null &&
+    comment.trim() !== "" &&
+    status === "editing";
+  const [photo] = photosFor(restaurantId);
 
   return (
     <div className="grid overflow-hidden rounded-xl bg-white md:grid-cols-2">
       <div className="relative h-52 md:h-auto">
         <Image
-          src={burrito}
-          alt="A toasted burrito cut open to show the rice filling"
+          key={photo.alt}
+          src={photo.src}
+          alt={photo.alt}
           fill
           priority
           sizes="(min-width: 768px) 500px, 100vw"
@@ -96,11 +106,33 @@ export default function ReviewPage() {
       </div>
 
       <div className="p-6 sm:p-10">
-        <h1 className="text-3xl font-semibold tracking-tight">{name}</h1>
-        <p className="mt-2 text-muted">Write a review</p>
+        <h1 className="text-3xl font-semibold tracking-tight">
+          Write a review
+        </h1>
 
-        <form onSubmit={submit} className="mt-8">
-          <fieldset className="rounded-xl bg-blush p-5">
+        <form onSubmit={submit} className="mt-6">
+          <label htmlFor="restaurant" className="block font-medium">
+            Restaurant
+          </label>
+          <select
+            id="restaurant"
+            value={picked ? restaurantId : ""}
+            onChange={(event) => setRestaurantId(event.target.value)}
+            className="mt-2 block h-12 w-full rounded-xl border border-muted bg-white px-3 font-medium focus:outline-3 focus:outline-brand"
+          >
+            {!picked && (
+              <option value="" disabled>
+                Choose a restaurant
+              </option>
+            )}
+            {restaurants.map(({ id, name, area }) => (
+              <option key={id} value={id}>
+                {name}, {area}
+              </option>
+            ))}
+          </select>
+
+          <fieldset className="mt-6 rounded-xl bg-blush p-5">
             <legend className="sr-only">Your rating</legend>
             <p aria-hidden="true" className="font-medium">
               Your rating

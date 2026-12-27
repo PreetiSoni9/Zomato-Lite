@@ -1,6 +1,6 @@
 // Run with: npm run db:setup
 // Creates the two tables and adds the starting rows, then prints them.
-// Safe to run twice: if the tables already exist, it changes nothing.
+// Safe to run again: it only adds what is missing.
 import { readFileSync } from "node:fs";
 import { neon } from "@neondatabase/serverless";
 
@@ -26,12 +26,16 @@ const [{ found }] = await sql`
 `;
 
 if (found > 0) {
-  console.log("The tables already exist, so nothing was changed.");
+  console.log("The tables already exist, so they were left alone.");
 } else {
   const statements = [...statementsIn("schema.sql"), ...statementsIn("seed.sql")];
   // One transaction: either every statement works, or none of them happen.
   await sql.transaction(statements.map((statement) => sql.query(statement)));
   console.log("Created the tables and added the starting rows.");
+}
+
+for (const statement of statementsIn("more-restaurants.sql")) {
+  await sql.query(statement);
 }
 
 console.log("\nrestaurants");
