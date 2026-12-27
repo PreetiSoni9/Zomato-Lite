@@ -13,6 +13,7 @@ Built with Next.js 15, TypeScript, Tailwind CSS and Neon Postgres, using raw SQL
 | Restaurant page | `/restaurant/1` |
 | Write a review | `/review/1` |
 | Log in or sign up | `/login` |
+| Dashboard, for super users only | `/dashboard` |
 
 ## Run it on your machine
 
@@ -56,6 +57,15 @@ token in a cookie, which says who is asking.
 There is no email, so a forgotten password cannot be reset, and nothing limits
 how many times someone can guess one. A real product would need both.
 
+## The dashboard
+
+`/dashboard` is only for super users. The page itself holds no data. It asks
+`/api/dashboard`, and the backend checks who is asking before it answers, so
+knowing the address is not enough.
+
+Nobody can become a super user from inside the app. Someone with the database
+password has to run `npm run db:make-super-user -- "Their name"`.
+
 ## What each file does
 
 | File | Layer | What it does |
@@ -64,11 +74,13 @@ how many times someone can guess one. A real product would need both.
 | `app/review/[restaurantId]/page.tsx` | Frontend | Collects a restaurant, a rating and a comment and sends them. |
 | `app/page.tsx` | Frontend | Lists the restaurants, with search and filters. |
 | `app/login/page.tsx`, `app/login/login-form.tsx` | Frontend | The log in and sign up screen. |
+| `app/dashboard/page.tsx` | Frontend | Shows the dashboard numbers it is given. |
 | `components/account-menu.tsx` | Frontend | Shows who is logged in, in the red bar. |
 | `components/helpful-button.tsx` | Frontend | The Helpful button on each review. |
 | `app/layout.tsx` | Frontend | The frame around every page: red bar, font, width and tab title. |
 | `components/star.tsx` | Frontend | The star shape both screens use. |
 | `components/rating-badge.tsx` | Frontend | The coloured rating tag. |
+| `components/rating-bars.tsx` | Frontend | The bars that show how many reviews gave each rating. |
 | `lib/photos.ts` | Frontend | Says which photos belong to which restaurant. |
 | `public/photos/` | Frontend | The food photos, from [Unsplash](https://unsplash.com/license), free to use. |
 | `app/globals.css` | Frontend | The colours. |
@@ -78,6 +90,7 @@ how many times someone can guess one. A real product would need both.
 | `app/api/restaurants/[id]/route.ts` | Backend | Works out the average, count, breakdown and latest review, and sorts the rest. |
 | `app/api/reviews/[id]/helpful/route.ts` | Backend | Adds or removes a helpful vote. |
 | `app/api/signup/route.ts`, `app/api/login/route.ts`, `app/api/logout/route.ts` | Backend | Create an account, log in and log out. |
+| `app/api/dashboard/route.ts` | Backend | Checks for a super user, then works out the dashboard. |
 | `app/api/me/route.ts` | Backend | Says who is logged in. |
 | `lib/auth.ts` | Backend | Scrambles passwords and remembers who is logged in. |
 | `lib/replies.ts` | Backend | The error answers every API shares. |
@@ -86,6 +99,7 @@ how many times someone can guess one. A real product would need both.
 | `db/seed.sql` | Database | The first restaurant and its three reviews. |
 | `db/more-restaurants.sql` | Database | Five more sample restaurants. |
 | `db/accounts.sql` | Database | The tables for users, logins and helpful votes. |
+| `db/make-super-user.mjs` | Database | Turns one account into a super user. |
 | `db/setup.mjs` | Database | Runs the four files above when you type `npm run db:setup`. |
 | `.gitignore` | Config | Lists what Git must never save, including `.env.local`. |
 | `package.json`, `package-lock.json` | Config | The libraries the app uses, and its commands. |

@@ -28,3 +28,7 @@ CREATE TABLE IF NOT EXISTS helpful_votes (
   created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
   PRIMARY KEY (review_id, user_id)
 );
+
+-- Super users can open the dashboard. Nobody can turn this on from the app
+-- itself, only with: npm run db:make-super-user -- "Their name"
+ALTER TABLE users ADD COLUMN IF NOT EXISTS is_super_user BOOLEAN NOT NULL DEFAULT FALSE;

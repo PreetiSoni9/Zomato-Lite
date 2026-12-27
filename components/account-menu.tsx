@@ -4,7 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 
-type User = { name: string };
+type User = { name: string; isSuperUser: boolean };
 
 // The right side of the red bar: who is logged in, or a link to log in.
 export function AccountMenu() {
@@ -47,7 +47,15 @@ export function AccountMenu() {
   }
   return (
     <div className="flex min-w-0 items-center gap-4">
-      <span className="truncate">{user.name}</span>
+      {user.isSuperUser && (
+        <Link
+          href="/dashboard"
+          className="shrink-0 font-medium hover:underline"
+        >
+          Dashboard
+        </Link>
+      )}
+      <span className="hidden truncate sm:block">{user.name}</span>
       <button
         type="button"
         onClick={logOut}

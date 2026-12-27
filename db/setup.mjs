@@ -28,7 +28,10 @@ const [{ found }] = await sql`
 if (found > 0) {
   console.log("The tables already exist, so they were left alone.");
 } else {
-  const statements = [...statementsIn("schema.sql"), ...statementsIn("seed.sql")];
+  const statements = [
+    ...statementsIn("schema.sql"),
+    ...statementsIn("seed.sql"),
+  ];
   // One transaction: either every statement works, or none of them happen.
   await sql.transaction(statements.map((statement) => sql.query(statement)));
   console.log("Created the tables and added the starting rows.");
@@ -36,9 +39,10 @@ if (found > 0) {
 
 // Both files only add what is missing.
 await sql.transaction(
-  [...statementsIn("more-restaurants.sql"), ...statementsIn("accounts.sql")].map(
-    (statement) => sql.query(statement),
-  ),
+  [
+    ...statementsIn("more-restaurants.sql"),
+    ...statementsIn("accounts.sql"),
+  ].map((statement) => sql.query(statement)),
 );
 
 console.log("\nrestaurants");

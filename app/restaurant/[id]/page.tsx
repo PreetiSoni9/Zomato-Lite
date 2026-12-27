@@ -5,7 +5,8 @@ import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
 import { HelpfulButton } from "@/components/helpful-button";
-import { RatingBadge, ratingColour } from "@/components/rating-badge";
+import { RatingBadge } from "@/components/rating-badge";
+import { RatingBars, type RatingRow } from "@/components/rating-bars";
 import { DEFAULT_PHOTO, type Photo, photosFor } from "@/lib/photos";
 
 type Review = {
@@ -25,7 +26,7 @@ type Restaurant = {
   area: string;
   averageRating: number | null;
   totalReviews: number;
-  ratingBreakdown: { rating: number; count: number; share: number }[];
+  ratingBreakdown: RatingRow[];
   latestReview: Review | null;
   reviews: Review[];
 };
@@ -180,7 +181,9 @@ function Details({
           </div>
         )}
         {restaurant.totalReviews > 0 && (
-          <Breakdown rows={restaurant.ratingBreakdown} />
+          <div className="w-full lg:w-72">
+            <RatingBars rows={restaurant.ratingBreakdown} />
+          </div>
         )}
       </section>
 
@@ -258,27 +261,6 @@ function Details({
         </aside>
       </div>
     </>
-  );
-}
-
-// How many reviews gave each rating. The counts, and how long each bar is, come
-// from the backend.
-function Breakdown({ rows }: { rows: Restaurant["ratingBreakdown"] }) {
-  return (
-    <ul className="w-full space-y-1.5 text-sm lg:w-72" aria-label="Ratings">
-      {rows.map(({ rating, count, share }) => (
-        <li key={rating} className="flex items-center gap-3">
-          <span className="w-10 shrink-0">{rating} star</span>
-          <span className="h-2.5 grow overflow-hidden rounded-full bg-line">
-            <span
-              className={`block h-full rounded-full ${ratingColour(rating)}`}
-              style={{ width: `${share}%` }}
-            />
-          </span>
-          <span className="w-6 shrink-0 text-right text-muted">{count}</span>
-        </li>
-      ))}
-    </ul>
   );
 }
 

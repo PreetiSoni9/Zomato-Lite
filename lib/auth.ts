@@ -58,19 +58,21 @@ export async function logOut() {
   jar.delete(COOKIE);
 }
 
+type User = { id: number; name: string; isSuperUser: boolean };
+
 // Who is making this request? Null when nobody is logged in.
-export async function getUser(): Promise<{ id: number; name: string } | null> {
+export async function getUser(): Promise<User | null> {
   const token = (await cookies()).get(COOKIE)?.value;
   if (!token) {
     return null;
   }
   const sql = getDb();
   const [user] = await sql`
-    SELECT users.id, users.name
+    SELECT users.id, users.name, users.is_super_user AS "isSuperUser"
     FROM sessions
     JOIN users ON users.id = sessions.user_id
     WHERE sessions.token_hash = ${hashToken(token)}
       AND sessions.expires_at > NOW()
   `;
-  return user ? { id: user.id, name: user.name } : null;
+  return user ? (user as User) : null;
 }
