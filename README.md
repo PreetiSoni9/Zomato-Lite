@@ -3,6 +3,8 @@
 Read and write reviews for one restaurant, Ludhiana Burrito. Two screens, two
 APIs, two database tables.
 
+Live at <https://zomato-lite-teal-three.vercel.app/restaurant/1>.
+
 Built with Next.js 15, TypeScript, Tailwind CSS and Neon Postgres, using raw SQL.
 
 | Screen | Address |
@@ -28,6 +30,8 @@ Git stays in its history, and this repository is public.
 Import this repository in Vercel and add `DATABASE_URL` under Environment
 Variables before you deploy. Without it the build still succeeds, but both
 screens say "Something broke on our side" and the APIs answer with a 500.
+
+After that, every push to `main` updates the live site by itself.
 
 ## Store facts, compute answers
 
