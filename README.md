@@ -47,8 +47,10 @@ update it.
 | --- | --- | --- |
 | `app/restaurant/[id]/page.tsx` | Frontend | Shows the rating and the reviews it is given. |
 | `app/review/[restaurantId]/page.tsx` | Frontend | Collects a rating and a comment and sends them. |
-| `app/page.tsx` | Frontend | Shows one line of text, to prove the app is alive. |
-| `app/layout.tsx` | Frontend | The frame around every page: font, width and tab title. |
+| `app/page.tsx` | Frontend | Sends visitors of the bare address to the restaurant page. |
+| `app/layout.tsx` | Frontend | The frame around every page: red bar, font, width and tab title. |
+| `components/star.tsx` | Frontend | The star shape both screens use. |
+| `public/photos/` | Frontend | The food photos, from [Unsplash](https://unsplash.com/license), free to use. |
 | `app/globals.css` | Frontend | The colours. |
 | `app/favicon.ico` | Frontend | The small icon in the browser tab. |
 | `app/api/reviews/route.ts` | Backend | Checks a new review, then saves it. |

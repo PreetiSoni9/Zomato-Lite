@@ -1,10 +1,11 @@
 import type { Metadata } from "next";
-import { Geist } from "next/font/google";
+import { Poppins } from "next/font/google";
 import "./globals.css";
 
-const geistSans = Geist({
-  variable: "--font-geist-sans",
+const poppins = Poppins({
+  variable: "--font-poppins",
   subsets: ["latin"],
+  weight: ["400", "500", "600", "700"],
 });
 
 export const metadata: Metadata = {
@@ -16,9 +17,14 @@ export default function RootLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="en" className={geistSans.variable}>
+    <html lang="en" className={poppins.variable}>
       <body className="font-sans antialiased">
-        <main className="mx-auto w-full max-w-[560px] px-6 py-14 sm:py-20">
+        <header className="bg-brand text-white">
+          <p className="mx-auto max-w-5xl px-4 py-4 text-xl font-bold sm:px-6">
+            Zomato Lite
+          </p>
+        </header>
+        <main className="mx-auto max-w-5xl px-4 pt-4 pb-16 sm:px-6 sm:pt-6">
           {children}
         </main>
       </body>

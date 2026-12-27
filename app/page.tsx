@@ -1,3 +1,6 @@
+import { redirect } from "next/navigation";
+
+// There is only one restaurant, so the front door leads straight to it.
 export default function Home() {
-  return <p>Zomato Lite is running.</p>;
+  redirect("/restaurant/1");
 }
