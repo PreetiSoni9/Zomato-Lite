@@ -66,6 +66,8 @@ export default function Home() {
     setFilters({ ...filters, [name]: value });
   }
 
+  const isFiltered = Object.values(filters).some((value) => value !== "");
+
   return (
     <>
       <h1 className="mt-2 text-3xl font-semibold tracking-tight">
@@ -126,6 +128,14 @@ export default function Home() {
             <option value="2">2 and above</option>
           </select>
         </label>
+        <button
+          type="button"
+          onClick={() => setFilters(NO_FILTERS)}
+          disabled={!isFiltered}
+          className="col-span-full cursor-pointer justify-self-start text-brand underline underline-offset-4 hover:text-ink disabled:cursor-default disabled:text-muted disabled:no-underline"
+        >
+          Clear filters
+        </button>
       </div>
 
       {error ? (
@@ -135,16 +145,7 @@ export default function Home() {
       ) : !answer ? (
         <p className="mt-4 rounded-xl bg-white p-6 text-muted">Loading…</p>
       ) : answer.restaurants.length === 0 ? (
-        <div className="mt-4 rounded-xl bg-white p-6">
-          <p>No restaurants match.</p>
-          <button
-            type="button"
-            onClick={() => setFilters(NO_FILTERS)}
-            className="mt-2 cursor-pointer font-medium text-brand hover:underline"
-          >
-            Clear the filters
-          </button>
-        </div>
+        <p className="mt-4 rounded-xl bg-white p-6">No restaurants match.</p>
       ) : (
         <ul className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {answer.restaurants.map((restaurant) => (
